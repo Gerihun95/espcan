@@ -9,8 +9,14 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <net/if.h>
+#include <pthread.h>
 
 #define BUFFER 4096
+#define SEND 4096
+
+char canout[SEND];
+
+struct can_frame frame;
 
 typedef struct {
 	uint32_t can_id;
@@ -19,6 +25,22 @@ typedef struct {
 } packet;
 
 
+void *can_send(void *arg) {
+	int clientfd = *(int *)arg;
+	uint8_t LED = 0x01;
+	
+	while(1) {
+		getchar();
+
+		int sended = send(clientfd, &LED, sizeof(LED), 0);
+		if(sended != sizeof(LED)) {
+			if(sended == -1) {
+				perror("send");
+			}
+		}
+	}
+}
+
 int main(int argc, char *argv[]) {
 	int clientfd = atoi(argv[1]);
 	int canfd;
@@ -26,7 +48,8 @@ int main(int argc, char *argv[]) {
 	packet p;
 	struct sockaddr_can address;
 	struct ifreq ifr;
-	struct can_frame frame;
+	pthread_t thread;
+	int s;
 
 	canfd = socket(PF_CAN, SOCK_RAW, CAN_RAW);
 	strcpy(ifr.ifr_name, "vcan0");
@@ -39,6 +62,7 @@ int main(int argc, char *argv[]) {
 	address.can_family = AF_CAN;
 	address.can_ifindex = ifr.ifr_ifindex;
 	bind(canfd, (struct sockaddr *)&address, sizeof(address));
+	s = pthread_create(&thread, NULL, can_send, &clientfd);
 	while(1) {
 		int received = 0;
 		ssize_t packet_size = sizeof(p);

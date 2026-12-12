@@ -97,7 +97,7 @@ int main()
 		
 		pid_t ChildProc = fork();
 		switch (ChildProc) {
-			case -1:
+		case -1:
 				perror("fork");
 		
 		
@@ -108,7 +108,7 @@ int main()
 			
 			
 			default:
-			        close(sockfd);	
+			        close(clientfd);	
 				continue;
 			}
 			
