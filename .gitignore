@@ -1,0 +1,13 @@
+#Compiled binaries
+
+/client_accept
+/client_handler
+/esp_engine
+/can_receive
+
+#Object files
+*.o
+*.out
+
+#Build directory
+/build/
