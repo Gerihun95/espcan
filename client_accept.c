@@ -99,6 +99,7 @@ int main()
 		switch (ChildProc) {
 		case -1:
 				perror("fork");
+				exit(EXIT_FAILURE);
 		
 		
 			case 0:
