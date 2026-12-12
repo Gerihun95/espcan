@@ -4,6 +4,10 @@
 /client_handler
 /esp_engine
 
+#Raspberry Pi binaries
+/client/can_receive
+/client/tcp_client
+
 #Object files
 *.o
 *.out
