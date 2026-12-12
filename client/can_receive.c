@@ -3,7 +3,10 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <unistd.h>
+
+#ifdef RASPBERRY_PI
 #include <gpiod.h>
+#endif
 
 #define BUFF 4096
 
@@ -11,6 +14,7 @@ int main(int argc, char *argv[]) {
 	int sockfd = atoi(argv[1]);
 	uint8_t mask;
 	uint8_t frame;
+#ifdef RASPBERRY_PI
 	unsigned int offset = 17;
 
 	struct gpiod_chip *chip;
@@ -35,7 +39,7 @@ int main(int argc, char *argv[]) {
 	if(!request) {
 		perror("gpiod chip request lines");
 	}
-
+#endif
 
 	while(1) {
 		int ret = recv(sockfd, &frame, sizeof(frame), 0);
@@ -45,6 +49,7 @@ int main(int argc, char *argv[]) {
 
 		if(frame & (1 << 0)) {
 			printf("LED on\n");
+		#ifdef RASPBERRY_PI
 			if(gpiod_line_request_set_value(request, offset, GPIOD_LINE_VALUE_ACTIVE) == -1) {
 				perror("GPIO set value");
 			}
@@ -52,14 +57,17 @@ int main(int argc, char *argv[]) {
 		}else
 			gpiod_line_request_set_value(request, offset, GPIOD_LINE_VALUE_INACTIVE);
 
+		#endif
 		}
-		
+	#ifdef RASPBERRY_PI
 	gpiod_line_request_release(request);
 	gpiod_line_config_free(config);
 	gpiod_line_settings_free(settings);
 	gpiod_chip_close(chip);
+	#endif
 
 	return 0;
 
-}	
+}
+
 

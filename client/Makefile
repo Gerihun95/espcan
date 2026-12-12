@@ -1,5 +1,13 @@
 CC = gcc
-CFLAGS= -Wall -Wextra -g
+CFLAGS = -Wall -Wextra -g
+LDLIBS = 
+
+platform ?= generic
+
+ifeq ($(PLATFORM),rpi)
+	CFLAGS += -DRASPBERRY_PI
+	LDLIBS += -lgpiod
+endif
 
 all: tcp_client can_receive
 
@@ -12,4 +20,4 @@ can_receive: can_receive.c
 clean:
 	rm -f tcp_client can_receive
 
-.PHONY: all clean
+
