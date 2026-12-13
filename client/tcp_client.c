@@ -98,12 +98,15 @@ int main()
 		data_sended = 0;
 		while( data_sended < toSend) {
 			status = send(sockfd, (uint8_t *)&packet + data_sended, toSend - data_sended, 0);
+			
+			if(status == sizeof(packet)) {
+				sleep(3);
+			}
 			if (status > 0) {
 				data_sended += (size_t)status;
-				if(data_sended == (size_t)status) {
-						sleep(1);
-						}
-			} else if (status == -1 && errno == EINTR) {
+			} 
+			
+			else if (status == -1 && errno == EINTR) {
 				continue;
 			} else {
 				perror("send");

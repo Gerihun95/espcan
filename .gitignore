@@ -7,7 +7,7 @@
 #Raspberry Pi binaries
 /client/can_receive
 /client/tcp_client
-
+/client/frame_handling
 #Object files
 *.o
 *.out
