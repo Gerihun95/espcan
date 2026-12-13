@@ -24,19 +24,56 @@ typedef struct {
 	uint8_t data[8];
 } packet;
 
+typedef struct {
+	uint32_t can_id;
+	uint8_t len;
+	uint8_t data[8];
+} rx_can;
+
+rx_can rx = {
+	.can_id = 1,
+	.len = 8,
+	.data = { 0x01 }
+};
+uint8_t mask = 0xFD;
 
 void *can_send(void *arg) {
 	int clientfd = *(int *)arg;
 	uint8_t LED = 0x01;
-	
-	while(1) {
-		getchar();
 
-		int sended = send(clientfd, &LED, sizeof(LED), 0);
-		if(sended != sizeof(LED)) {
-			if(sended == -1) {
-				perror("send");
-			}
+	while(1) {
+		int key = getchar();
+
+		switch (key) {
+			case '1':
+				rx.data[0] |= 0x01;
+				break;
+			case '0':
+				rx.data[0] &= ~0x01;
+				break;
+			case 'q':
+				return NULL;
+			default:
+				continue;
+		}
+		int toSend = sizeof(packet);
+		int data_sended = 0;
+		while(data_sended < toSend) {
+				int status = send(clientfd, (uint8_t *)&rx + data_sended, toSend - data_sended, 0);
+				if(status > 0) {
+					data_sended += (size_t)status;
+					if(data_sended == (size_t)status) {
+						sleep(1);
+					}
+				}else if (status == -1 && errno == EINTR) {
+					continue;
+				} 
+				if(status == -1) {
+					perror("send");
+					close(clientfd);
+				}
+				data_sended += status;
+				toSend -= status;
 		}
 	}
 }
