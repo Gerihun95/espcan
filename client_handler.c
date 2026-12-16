@@ -80,6 +80,7 @@ int main(int argc, char *argv[]) {
 						switch (hello.esp_id) {
 
 							case ID_ENGINE:
+								printf("esp_engine elindul\n");								
 								execve("./esp_engine", engine_prog, NULL);
 								perror("execve");
 								_exit(EXIT_FAILURE);
@@ -108,16 +109,4 @@ int main(int argc, char *argv[]) {
 	return 0;
 }
 
-	/**
-	while(1) {
-		packet p;
-		status = recv(clientfd, &p, sizeof(p), MSG_DONTWAIT);
-		if (status > 0) {
-			if (p.len > 8) {
-				printf("Invalid len: %u\n", p.len);
-				continue;
-			}
-			frame.can_id = p.can_id;
-			frame.can_dlc = p.len;
-			**/
 
