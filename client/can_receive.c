@@ -10,9 +10,6 @@
 #include <string.h>
 #include <errno.h>
 
-#ifdef RASPBERRY_PI
-#include <gpiod.h>
-#endif
 
 #define BUFF 4096
 
@@ -44,33 +41,6 @@ int main(int argc, char *argv[]) {
 	address.can_ifindex = ifr.ifr_ifindex;
 	bind(canfd, (struct sockaddr *)&address, sizeof(address));
 	
-#ifdef RASPBERRY_PI
-	unsigned int offset = 17;
-
-	struct gpiod_chip *chip;
-	struct gpiod_line_settings *settings;
-	struct gpiod_line_config *config;
-	struct gpiod_line_request *request;
-
-	chip = gpiod_chip_open("/dev/gpiochip0");
-	if(!chip) {
-		perror("gpiod_chip_open");
-	}
-
-	settings = gpiod_line_settings_new();
-
-	gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
-
-	config = gpiod_line_config_new();
-
-	gpiod_line_config_add_line_settings(config, &offset, 1, settings);
-
-	request = gpiod_chip_request_lines(chip, NULL, config);
-	if(!request) {
-		perror("gpiod chip request lines");
-	}
-#endif
-
 	while(1) {
 		int received = 0;
 		ssize_t packet_size = sizeof(tx);
@@ -79,13 +49,14 @@ int main(int argc, char *argv[]) {
 			if(ret > 0) {
 				received += (size_t)ret;
 			} else if (ret == 0) {
-				goto end;
+				continue;
 			} else if (errno == EINTR) {
 				continue;
 			} else if (errno == EAGAIN || errno == EWOULDBLOCK) {
 				continue;
-			} else
+			} else if (ret == -1) {
 				goto end;
+			}
 		}
 		if(received == packet_size) {
 			frame.can_id = tx.can_id;
@@ -94,25 +65,6 @@ int main(int argc, char *argv[]) {
 			int r = write(canfd, &frame, sizeof(frame));
 		}
 	}
-		/**if(frame & (1 << 0)) {
-			printf("LED on\n");
-		#ifdef RASPBERRY_PI
-			if(gpiod_line_request_set_value(request, offset, GPIOD_LINE_VALUE_ACTIVE) == -1) {
-				perror("GPIO set value");
-			}
-			
-		}else
-			gpiod_line_request_set_value(request, offset, GPIOD_LINE_VALUE_INACTIVE);
-
-		#endif
-		}
-	#ifdef RASPBERRY_PI
-	gpiod_line_request_release(request);
-	gpiod_line_config_free(config);
-	gpiod_line_settings_free(settings);
-	gpiod_chip_close(chip);
-	#endif
-	**/
 	end:
 		shutdown(sockfd, SHUT_RDWR);
 		close(sockfd);

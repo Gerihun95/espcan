@@ -9,7 +9,7 @@ ifeq ($(PLATFORM),rpi)
 	LDLIBS += -lgpiod
 endif
 
-all: tcp_client can_receive
+all: tcp_client can_receive frame_handling
 
 tcp_client: tcp_client.c
 	$(CC) $(CFLAGS) tcp_client.c -o tcp_client
