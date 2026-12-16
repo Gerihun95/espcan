@@ -31,21 +31,8 @@ int main()
 	int sockfd, status, cansocket, clientfd, opt = 1;
 	socklen_t addr_len = sizeof(client_addr);
 	struct ifreq ifr;
-	const char *pathname = "/etc/linux_tanulas/socket/rendes/client_handler";
-	
-	/**
-	cansocket = socket(PF_CAN, SOCK_RAW, CAN_RAW);
-	strcpy(ifr.ifr_name, "vcan0");
-	if (ioctl(cansocket, SIOCGIFINDEX, &ifr) < 0) {
-		perror("ioctl SIOCGIFINDEX");
-		close(cansocket);
-		return 1;
-	}
+	const char *pathname = "/etc/linux_tanulas/socket/rendes/client_handler";	
 
-	address.can_family = AF_CAN;
-	address.can_ifindex = ifr.ifr_ifindex;
-	bind(cansocket, (struct sockaddr *)&address, sizeof(address));
-	**/
 
 	sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (sockfd < 0) {
